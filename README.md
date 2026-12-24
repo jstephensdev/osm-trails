@@ -1,0 +1,146 @@
+# osm-trails
+
+Turn an OpenStreetMap hiking route into one continuous line.
+
+In OpenStreetMap, a long trail is a relation: a list of separate ways that can be out of order, reversed, repeated, split into alternates or missing pieces. `osm-trails` joins them into a single line from south to north and reports what it had to decide along the way:
+
+- **Gaps** where the mapped trail is broken
+- **Branches** where the trail has two ways, so you can choose the longer one
+- **Left-out pieces** such as dead ends and loose segments
+- **Suggested splits** at trailheads and parking the trail can be reached from
+
+It has no dependencies outside the Python standard library, includes type information, and makes no network requests of its own.
+
+## Install
+
+Requires Python 3.12 or later.
+
+```sh
+pip install git+https://github.com/jstephensdev/osm-trails@v0.1.0
+```
+
+## Quick start
+
+Find the route's relation ID in its OpenStreetMap address: `openstreetmap.org/relation/<ID>`. Then, from the command line:
+
+```sh
+osm-trails query <ID> > query.txt
+curl --fail --data-urlencode data@query.txt https://overpass-api.de/api/interpreter > response.json
+osm-trails build <ID> response.json > trail.geojson
+```
+
+The GeoJSON opens in any map tool that reads the format. A long trail can take the public Overpass server a few minutes, so keep the response and reuse it.
+
+To try it without downloading anything, build the made-up trail in this repository:
+
+```sh
+osm-trails build 1 examples/response.json > trail.geojson
+```
+
+```text
+2.8 km, gaps: 1, branches: 1, left out: 1, suggested splits: 2
+```
+
+## Use it from Python
+
+```python
+import json
+
+from osm_trails import build_trail
+
+with open("examples/response.json") as file:
+    data = json.load(file)
+
+trail = build_trail(data, relation=1)
+
+print(f"{trail.length_meters:.0f} m")
+
+for gap in trail.line.gaps:
+    print(f"Gap of {gap.meters:.0f} m")
+
+for split in trail.splits:
+    print(f"{split.name}: {split.split_meters:.0f} m along the trail")
+
+geojson = trail.to_geojson()
+```
+
+```text
+2780 m
+Gap of 56 m
+South Gate: 0 m along the trail
+Example Lot: 2224 m along the trail
+```
+
+### Choose the other way at a branch
+
+The line takes the shorter way at each branch. Pass a branch's ID to take the longer one:
+
+```python
+branch = trail.line.branches[0]
+longer = build_trail(data, relation=1, other_ways=[branch.id])
+```
+
+On the command line, use `--other-way <branch ID>`. Branch IDs are in the GeoJSON.
+
+### Find a place again after the map changes
+
+Trails get rerouted and remapped. `LineMatcher` finds a saved point on a newer line:
+
+```python
+from osm_trails import LineMatcher
+
+newer = build_trail(newer_data, relation=1)
+matcher = LineMatcher(newer.coordinates)
+found = matcher.point((20.0, 10.02), near_meters=2224)
+if found:
+    print(found.coordinate, found.meters)
+```
+
+`matcher.stretch(...)` does the same for a section. Both return `None` rather than guess when nothing on the new line is within 25 m, and `stretch` also does when a section could be in more than one place.
+
+### Errors
+
+`build_trail` raises `TrailDataError`, with a `code`, when it can't build a line it can stand behind:
+
+| Code | Cause |
+| --- | --- |
+| `TRAIL_INCOMPLETE_DATA` | Overpass reported a problem, or part of the route is missing or invalid |
+| `TRAIL_RELATION_MISSING` | The response doesn't hold the relation |
+| `TRAIL_NO_LINE` | No part of the route has two ends |
+
+## How it works
+
+1. The ways become a graph, joined where they share a node.
+2. In each connected piece, the line is the shortest route between the two dead ends farthest apart.
+3. Pieces that continue each other are joined, and each space between them is reported as a gap.
+4. Second routes between two points of the line become branches. Everything else is listed as left out.
+5. Trailheads and parking become suggested splits if they are beside the line or a mapped footpath leads to it.
+
+[Behavior and interface](docs/behavior.md) has the exact rules and distances.
+
+## Limits
+
+- A route that is only a closed loop has no two ends, so it is refused.
+- The line always runs from south to north, including on trails that run mostly east to west.
+- Barriers, closures and one-way paths aren't considered.
+- The distances, such as the 25 m match, are fixed.
+
+## Planned
+
+- **Choose the direction of the line.** Today it always runs from south to north. The plan is to also support north to south, east to west and west to east, with distances along the trail measured from the chosen start.
+- **Support loop trails.** Today a route that is only a closed loop is refused. The plan is to build a line that starts and ends at the same place.
+- **Adjust the distances.** Today they are fixed. The plan is to let you set them, such as how close a match must be and how far a trailhead or parking can be from the trail.
+
+## Development
+
+Only Docker is needed. This runs the tests, lint, formatting and type checks:
+
+```sh
+sh scripts/check.sh
+```
+
+`sh scripts/test-install.sh` installs the package in a clean container and runs its command. After changing dependencies in `pyproject.toml`, run `sh scripts/lock.sh`.
+
+## License
+
+The code is under the [MIT License](LICENSE). Data from OpenStreetMap is © OpenStreetMap contributors and available under the [Open Database License](https://www.openstreetmap.org/copyright). Credit them when you publish a trail built from it.

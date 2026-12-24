@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "osm-trails"
+version = "0.1.0"
+description = "Turn an OpenStreetMap route relation into one continuous trail line"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["openstreetmap", "overpass", "trails", "hiking", "geojson"]
+dependencies = []
+
+[project.scripts]
+osm-trails = "osm_trails.__main__:main"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]
+
+[tool.setuptools]
+packages = ["osm_trails"]
+
+[tool.setuptools.package-data]
+osm_trails = ["py.typed"]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+files = ["osm_trails", "tests"]

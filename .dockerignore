@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!uv.lock
+!osm_trails/
+!osm_trails/**
+!examples/
+!examples/**
+!tests/
+!tests/**
+**/__pycache__
+**/.DS_Store
