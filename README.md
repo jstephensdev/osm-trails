@@ -1,5 +1,7 @@
 # osm-trails
 
+> **Status:** in early development.
+
 Turn an OpenStreetMap hiking route into one continuous line.
 
 In OpenStreetMap, a long trail is a relation: a list of separate ways that can be out of order, reversed, repeated, split into alternates or missing pieces. `osm-trails` joins them into a single line from south to north and reports what it had to decide along the way:
