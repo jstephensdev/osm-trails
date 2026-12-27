@@ -135,13 +135,28 @@ if found:
 
 ## Development
 
-Only Docker is needed. This runs the tests, lint, formatting and type checks:
+Use either Docker or [uv](https://docs.astral.sh/uv/). With Docker, one command runs the tests, lint, formatting and type checks:
 
 ```sh
 sh scripts/check.sh
 ```
 
-`sh scripts/test-install.sh` installs the package in a clean container and runs its command. After changing dependencies in `pyproject.toml`, run `sh scripts/lock.sh`.
+With uv, run them one at a time. They use Python 3.12, the oldest supported version, which uv downloads if you don't have it. `--locked` stops with an error if `uv.lock` is out of date:
+
+```sh
+uv run --locked --python 3.12 pytest
+uv run --locked --python 3.12 ruff check .
+uv run --locked --python 3.12 ruff format --check .
+uv run --locked --python 3.12 mypy
+```
+
+`sh scripts/test-install.sh` needs Docker. It installs the package in a clean container and runs its command.
+
+After changing `pyproject.toml`, update `uv.lock` with `uv lock`, or with Docker:
+
+```sh
+docker run --rm -v "$PWD:/app" -w /app ghcr.io/astral-sh/uv:0.9.30-python3.12-bookworm-slim uv lock
+```
 
 ## License
 
