@@ -27,11 +27,11 @@ Find the route's relation ID in its OpenStreetMap address: `openstreetmap.org/re
 
 ```sh
 osm-trails query <ID> > query.txt
-curl --fail --data-urlencode data@query.txt https://overpass-api.de/api/interpreter > response.json
+curl --fail --user-agent osm-trails --data-urlencode data@query.txt https://overpass-api.de/api/interpreter > response.json
 osm-trails build <ID> response.json > trail.geojson
 ```
 
-The GeoJSON opens in any map tool that reads the format. A long trail can take the public Overpass server a few minutes, so keep the response and reuse it.
+The GeoJSON opens in any map tool that reads the format. A long trail can take the public Overpass server a few minutes, so keep the response and reuse it. `--user-agent` names the client, because the server refuses `curl`'s default name.
 
 To try it without downloading anything, build the made-up trail in this repository:
 
