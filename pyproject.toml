@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osm-trails"
-version = "0.3.1"
+version = "0.3.2"
 description = "Turn an OpenStreetMap route relation into one continuous trail line"
 readme = "README.md"
 requires-python = ">=3.12"

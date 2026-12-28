@@ -18,7 +18,7 @@ It has no dependencies outside the Python standard library, includes type inform
 Requires Python 3.12 or later.
 
 ```sh
-pip install git+https://github.com/jstephensdev/osm-trails@v0.3.1
+pip install git+https://github.com/jstephensdev/osm-trails@v0.3.2
 ```
 
 ## Quick start
@@ -140,7 +140,7 @@ if found:
 
 ## Limits
 
-- A route that is only a closed loop has no two ends, so it is refused.
+- Some connected part of a route needs two dead ends. A closed loop is refused, and so is a loop with a single path leading to it.
 - Only the two ends of the line decide its direction, so a winding trail can head another way in between.
 - East and west can be swapped on a trail that crosses the 180° meridian.
 - Barriers, closures and one-way paths aren't considered.

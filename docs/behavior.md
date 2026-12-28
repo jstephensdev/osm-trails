@@ -31,7 +31,7 @@ It returns a `TrailLine`:
 | `left_out` | Dead ends and loose pieces: the southern point and the length in meters, listed from south to north |
 | `direction` | The direction the line was built in. A `TrailLine` created without one has `south_to_north` |
 
-`other_ways` holds branch IDs to take the longer way at. A branch ID stays the same while its two junction nodes do. If any ID matches no branch, `build_line` raises `ValueError` naming each one that doesn't.
+`other_ways` holds branch IDs to take the longer way at. A single ID can be given as text, and empty text means none. A branch ID stays the same while its two junction nodes do. If any ID matches no branch, `build_line` raises `ValueError` naming each one that doesn't.
 
 On the command line, an `--other-way` ID that matches no branch exits with status 1 and writes no GeoJSON.
 
