@@ -1,11 +1,13 @@
 """Write the Overpass API query that a trail is built from."""
 
-# The relation and its child relations, their ways, then what lies within
-# walking reach: parking to 900 m, trailheads and footpaths to 4,900 m.
+# The relation and its child relations at every level, their ways, then what
+# lies within walking reach: parking to 900 m, trailheads and footpaths to
+# 4,900 m.
 _QUERY = """\
 [out:json][timeout:300][maxsize:536870912];
 rel({relation})->.top;
-(.top; rel(r.top);)->.rels;
+(.top; .top >>;)->.all;
+rel.all->.rels;
 .rels out body;
 way(r.rels)->.trail;
 .trail out body;
