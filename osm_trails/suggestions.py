@@ -40,7 +40,7 @@ class Suggestion:
     pin: Position
     split: Position
     split_meters: float
-    """Distance along the line from its southern end."""
+    """Distance along the line from its start."""
     walk_meters: float
     """Straight to the line when beside it, otherwise along footpaths."""
     by_footpath: bool
@@ -123,7 +123,7 @@ def suggest_splits(
     """Suggest splits from the access points in an Overpass response.
 
     ``line`` is what ``build_line`` returned for the same response.
-    Suggestions are ordered from south to north.
+    Suggestions are in order along the line.
     """
     try:
         nodes, ways = read_elements(data)

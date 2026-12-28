@@ -1,4 +1,4 @@
-"""Join a route relation into one line from south to north."""
+"""Join a route relation into one line."""
 
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
@@ -6,6 +6,7 @@ from itertools import pairwise
 from typing import Any
 
 from .branches import Fork, find_forks
+from .direction import Direction, runs_backward
 from .graph import Edge, Graph, build_graph, meters, pieces, without
 from .routes import Route, join_routes, piece_routes
 from .snapshot import (
@@ -58,6 +59,7 @@ class TrailLine:
     gaps: tuple[Gap, ...]
     branches: tuple[Branch, ...]
     left_out: tuple[LeftOut, ...]
+    direction: Direction = Direction.SOUTH_TO_NORTH
 
 
 def _edges(route: Route) -> set[Edge]:
@@ -91,11 +93,14 @@ def build_line(
     data: Mapping[str, Any],
     relation: int,
     other_ways: Collection[str] = (),
+    direction: Direction | str = Direction.SOUTH_TO_NORTH,
 ) -> TrailLine:
     """Build the trail line of one relation in an Overpass response.
 
     ``other_ways`` holds the IDs of branches to take the longer way at.
+    ``direction`` chooses which end the line starts from.
     """
+    direction = Direction(direction)
     snapshot = read_snapshot(data, relation)
     positions = snapshot.positions
     graph = build_graph(snapshot)
@@ -103,7 +108,10 @@ def build_line(
     if not routes:
         raise TrailDataError(TrailErrorCode.TRAIL_NO_LINE)
     chain = join_routes(graph, positions, routes)
-    if positions[chain[0][0]][1] > positions[chain[-1][-1]][1]:
+    first, last = chain[0][0], chain[-1][-1]
+    if runs_backward(
+        direction, (positions[first], first), (positions[last], last)
+    ):
         chain = [route[::-1] for route in reversed(chain)]
 
     used: set[Edge] = set()
@@ -140,4 +148,5 @@ def build_line(
         tuple(gaps),
         tuple(branches),
         _left_out(graph, positions, used),
+        direction,
     )

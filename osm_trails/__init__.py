@@ -1,5 +1,6 @@
 """Turn an OpenStreetMap route relation into one continuous trail line."""
 
+from .direction import Direction
 from .line import Branch, Gap, LeftOut, TrailLine, build_line
 from .matching import LineMatcher, LinePosition, Placement
 from .query import overpass_query
@@ -9,6 +10,7 @@ from .trail import Trail, build_trail
 
 __all__ = [
     "Branch",
+    "Direction",
     "Gap",
     "LeftOut",
     "LineMatcher",

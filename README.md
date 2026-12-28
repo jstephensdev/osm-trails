@@ -4,7 +4,7 @@
 
 Turn an OpenStreetMap hiking route into one continuous line.
 
-In OpenStreetMap, a long trail is a relation: a list of separate ways that can be out of order, reversed, repeated, split into alternates or missing pieces. `osm-trails` joins them into a single line from south to north and reports what it had to decide along the way:
+In OpenStreetMap, a long trail is a relation: a list of separate ways that can be out of order, reversed, repeated, split into alternates or missing pieces. `osm-trails` joins them into a single line, from south to north unless you [choose another direction](#choose-the-direction), and reports what it had to decide along the way:
 
 - **Gaps** where the mapped trail is broken
 - **Branches** where the trail has two ways, so you can choose the longer one
@@ -84,6 +84,24 @@ longer = build_trail(data, relation=1, other_ways=[branch.id])
 
 On the command line, use `--other-way <branch ID>`. Branch IDs are in the GeoJSON.
 
+### Choose the direction
+
+The line runs from south to north unless you choose `north_to_south`, `east_to_west` or `west_to_east`:
+
+```python
+southbound = build_trail(data, relation=1, direction="north_to_south")
+
+for split in southbound.splits:
+    print(f"{split.name}: {split.split_meters:.0f} m along the trail")
+```
+
+```text
+Example Lot: 556 m along the trail
+South Gate: 2780 m along the trail
+```
+
+On the command line, use `--direction north_to_south`. The two ends of the line decide where it starts, so pick the axis the trail mostly follows.
+
 ### Find a place again after the map changes
 
 Trails get rerouted and remapped. `LineMatcher` finds a saved point on a newer line:
@@ -123,13 +141,13 @@ if found:
 ## Limits
 
 - A route that is only a closed loop has no two ends, so it is refused.
-- The line always runs from south to north, including on trails that run mostly east to west.
+- Only the two ends of the line decide its direction, so a winding trail can head another way in between.
+- East and west can be swapped on a trail that crosses the 180° meridian.
 - Barriers, closures and one-way paths aren't considered.
 - The distances, such as the 25 m match, are fixed.
 
 ## Planned
 
-- **Choose the direction of the line.** Today it always runs from south to north. The plan is to also support north to south, east to west and west to east, with distances along the trail measured from the chosen start.
 - **Support loop trails.** Today a route that is only a closed loop is refused. The plan is to build a line that starts and ends at the same place.
 - **Adjust the distances.** Today they are fixed. The plan is to let you set them, such as how close a match must be and how far a trailhead or parking can be from the trail.
 
