@@ -101,6 +101,8 @@ def build_line(
     ``direction`` chooses which end the line starts from.
     """
     direction = Direction(direction)
+    if isinstance(other_ways, str):
+        other_ways = [other_ways] if other_ways else []
     snapshot = read_snapshot(data, relation)
     positions = snapshot.positions
     graph = build_graph(snapshot)

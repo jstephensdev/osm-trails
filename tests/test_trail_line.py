@@ -101,6 +101,20 @@ def test_the_other_way_changes_the_line_when_chosen():
     assert (chosen.id, chosen.other_chosen) == (branch.id, True)
 
 
+def test_takes_a_single_branch_id_as_text():
+    data = straight_trail_with({5: (2, 7.5)}, {103: [2, 5, 3]})
+
+    line = build_line(data, RELATION, other_ways="2-3")
+
+    assert line == build_line(data, RELATION, other_ways=["2-3"])
+
+
+def test_empty_text_chooses_no_branch():
+    data = straight_trail_with({5: (2, 7.5)}, {103: [2, 5, 3]})
+
+    assert build_line(data, RELATION, other_ways="").coordinates == STRAIGHT
+
+
 def test_refuses_an_unknown_branch_id():
     # The only branch is 2-3.
     data = straight_trail_with({5: (2, 7.5)}, {103: [2, 5, 3]})
