@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from typing import Any
 
+from .direction import Direction
 from .graph import meters
 from .line import TrailLine, build_line
 from .snapshot import Position
@@ -30,7 +31,7 @@ class Trail:
 
     @property
     def coordinates(self) -> tuple[Position, ...]:
-        """Longitude and latitude pairs, from south to north."""
+        """Longitude and latitude pairs, in the line's direction."""
         return self.line.coordinates
 
     @property
@@ -48,6 +49,7 @@ class Trail:
                 "LineString",
                 [list(point) for point in line.coordinates],
                 kind="trail",
+                direction=Direction(line.direction).value,
                 length_meters=round(self.length_meters, 1),
                 data_date=line.data_date,
                 attribution="© OpenStreetMap contributors",
@@ -106,11 +108,13 @@ def build_trail(
     data: Mapping[str, Any],
     relation: int,
     other_ways: Collection[str] = (),
+    direction: Direction | str = Direction.SOUTH_TO_NORTH,
 ) -> Trail:
     """Build a trail from a parsed Overpass response.
 
     ``other_ways`` holds the IDs of branches to take the longer way at.
+    ``direction`` chooses which end the line starts from.
     Raise TrailDataError if the response can't make a trail.
     """
-    line = build_line(data, relation, other_ways)
+    line = build_line(data, relation, other_ways, direction)
     return Trail(line, suggest_splits(data, line))

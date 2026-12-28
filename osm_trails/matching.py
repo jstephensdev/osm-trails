@@ -131,7 +131,8 @@ class LineMatcher:
         """Where a saved point falls on the line, within 25 m.
 
         ``near_meters`` is how far along the old line it was. It picks
-        between places where the new line passes more than once.
+        between places where the new line passes more than once. If
+        the old line ran the other way, measure from its other end.
         """
         passes = _passes(self._line.within(coordinate, MATCH_METERS))
         if not passes:

@@ -5,6 +5,7 @@ import json
 import sys
 from collections.abc import Sequence
 
+from .direction import Direction
 from .query import overpass_query
 from .snapshot import TrailDataError
 from .trail import Trail, build_trail
@@ -33,6 +34,12 @@ def _parser() -> argparse.ArgumentParser:
         metavar="BRANCH",
         help="take the longer way at this branch ID; can be repeated",
     )
+    build.add_argument(
+        "--direction",
+        choices=[direction.value for direction in Direction],
+        default=Direction.SOUTH_TO_NORTH.value,
+        help="which way the line runs (default: %(default)s)",
+    )
     return parser
 
 
@@ -59,7 +66,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
                 data = json.load(file)
         if not isinstance(data, dict):
             raise ValueError("the response is not a JSON object")
-        trail = build_trail(data, options.relation, options.other_way)
+        trail = build_trail(
+            data, options.relation, options.other_way, options.direction
+        )
     except TrailDataError as error:
         print(f"osm-trails: {error}", file=sys.stderr)
         return 1
