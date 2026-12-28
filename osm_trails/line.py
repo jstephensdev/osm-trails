@@ -134,6 +134,10 @@ def build_line(
                 chain[index] = _take_other_way(chain[index], fork)
         used |= _edges(chain[index])
 
+    unknown = set(other_ways) - {branch.id for branch in branches}
+    if unknown:
+        raise ValueError(f"no branch with ID {', '.join(sorted(unknown))}")
+
     coordinates: list[Position] = []
     gaps = []
     for route in chain:

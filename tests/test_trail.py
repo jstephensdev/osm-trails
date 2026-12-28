@@ -108,3 +108,11 @@ def test_command_reports_a_bad_response(response, capsys, monkeypatch):
     printed = capsys.readouterr()
     assert printed.out == ""
     assert printed.err.startswith("osm-trails: ")
+
+
+def test_command_reports_an_unknown_branch_id(capsys):
+    assert main(["build", "1", str(EXAMPLE), "--other-way", "2-9"]) == 1
+
+    printed = capsys.readouterr()
+    assert printed.out == ""
+    assert printed.err == "osm-trails: no branch with ID 2-9\n"
