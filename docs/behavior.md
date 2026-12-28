@@ -12,7 +12,7 @@
 
 Each GeoJSON feature has a `kind` property: `trail`, `gap`, `branch` (the way not taken), `left_out`, `trailhead` or `parking`. The `trail` feature also has a `direction` property.
 
-`overpass_query(relation)` returns a query for a suitable response. It follows child relations one level down.
+`overpass_query(relation)` returns a query for a suitable response. It follows child relations to every level.
 
 ## The line
 

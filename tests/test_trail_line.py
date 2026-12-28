@@ -58,6 +58,23 @@ def test_follows_ways_held_in_a_child_relation():
     assert build_line(data, RELATION).coordinates == STRAIGHT
 
 
+def test_follows_ways_held_in_a_child_of_a_child_relation():
+    data = straight_trail_with({}, {})
+    (relation,) = [e for e in data["elements"] if e["type"] == "relation"]
+    ways = relation["members"]
+    relation["members"] = [{"type": "relation", "ref": 2, "role": ""}]
+    data["elements"] += [
+        {
+            "type": "relation",
+            "id": 2,
+            "members": [ways[0], {"type": "relation", "ref": 3, "role": ""}],
+        },
+        {"type": "relation", "id": 3, "members": ways[1:]},
+    ]
+
+    assert build_line(data, RELATION).coordinates == STRAIGHT
+
+
 def test_preselects_the_shorter_of_two_ways():
     data = straight_trail_with({5: (2, 7.5)}, {103: [2, 5, 3]})
 

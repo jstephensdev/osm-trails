@@ -80,6 +80,12 @@ def test_the_query_asks_for_the_relation():
     assert "rel(123)->.top;" in overpass_query(123)
 
 
+def test_the_query_follows_child_relations_to_every_level():
+    query = overpass_query(123)
+
+    assert "(.top; .top >>;)->.all;\nrel.all->.rels;\n" in query
+
+
 def test_command_prints_the_query(capsys):
     assert main(["query", "123"]) == 0
 
