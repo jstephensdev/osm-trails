@@ -5,6 +5,7 @@ from trail_snapshots import RELATION, position, snapshot
 
 from osm_trails import (
     Direction,
+    Trail,
     TrailLine,
     build_line,
     build_trail,
@@ -228,3 +229,12 @@ def test_a_tie_uses_the_other_axis_before_the_node_id(direction, end, start):
     line = build_line(data, RELATION, direction=direction)
 
     assert line.coordinates[0] == position(*start)
+
+
+def test_a_line_made_with_a_text_direction_can_be_written():
+    ends = at((0, 5), (0, 0))
+    line = TrailLine("2026-01-02", ends, (), (), (), "north_to_south")
+
+    (feature,) = Trail(line, ()).to_geojson()["features"]
+
+    assert feature["properties"]["direction"] == "north_to_south"

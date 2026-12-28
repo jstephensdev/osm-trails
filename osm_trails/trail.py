@@ -49,7 +49,7 @@ class Trail:
                 "LineString",
                 [list(point) for point in line.coordinates],
                 kind="trail",
-                direction=line.direction.value,
+                direction=Direction(line.direction).value,
                 length_meters=round(self.length_meters, 1),
                 data_date=line.data_date,
                 attribution="© OpenStreetMap contributors",
