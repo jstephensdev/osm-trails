@@ -84,6 +84,14 @@ def test_the_other_way_changes_the_line_when_chosen():
     assert (chosen.id, chosen.other_chosen) == (branch.id, True)
 
 
+def test_refuses_an_unknown_branch_id():
+    # The only branch is 2-3.
+    data = straight_trail_with({5: (2, 7.5)}, {103: [2, 5, 3]})
+
+    with pytest.raises(ValueError, match="2-9"):
+        build_line(data, RELATION, other_ways=["2-9"])
+
+
 def test_leaves_out_and_lists_a_dead_end():
     line = build_line(
         straight_trail_with({6: (2, 5)}, {103: [2, 6]}), RELATION

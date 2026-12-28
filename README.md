@@ -18,7 +18,7 @@ It has no dependencies outside the Python standard library, includes type inform
 Requires Python 3.12 or later.
 
 ```sh
-pip install git+https://github.com/jstephensdev/osm-trails@v0.2.0
+pip install git+https://github.com/jstephensdev/osm-trails@v0.3.0
 ```
 
 ## Quick start
@@ -82,7 +82,7 @@ branch = trail.line.branches[0]
 longer = build_trail(data, relation=1, other_ways=[branch.id])
 ```
 
-On the command line, use `--other-way <branch ID>`. Branch IDs are in the GeoJSON.
+On the command line, use `--other-way <branch ID>`. Branch IDs are in the GeoJSON. An ID that matches no branch is refused with a `ValueError` that names it. A saved ID can stop matching after the map changes.
 
 ### Choose the direction
 

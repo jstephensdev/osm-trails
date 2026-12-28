@@ -7,7 +7,6 @@ from collections.abc import Sequence
 
 from .direction import Direction
 from .query import overpass_query
-from .snapshot import TrailDataError
 from .trail import Trail, build_trail
 
 
@@ -66,14 +65,15 @@ def main(arguments: Sequence[str] | None = None) -> int:
                 data = json.load(file)
         if not isinstance(data, dict):
             raise ValueError("the response is not a JSON object")
+    except (OSError, ValueError) as error:
+        print(f"osm-trails: can't read the response: {error}", file=sys.stderr)
+        return 1
+    try:
         trail = build_trail(
             data, options.relation, options.other_way, options.direction
         )
-    except TrailDataError as error:
+    except ValueError as error:
         print(f"osm-trails: {error}", file=sys.stderr)
-        return 1
-    except (OSError, ValueError) as error:
-        print(f"osm-trails: can't read the response: {error}", file=sys.stderr)
         return 1
     json.dump(trail.to_geojson(), sys.stdout)
     print()
