@@ -3,10 +3,10 @@
 #   PYTHON_VERSION=3.14 sh scripts/check.sh    to use another Python version
 set -eu
 cd "$(dirname "$0")/.."
-version=${PYTHON_VERSION:-3.12}
-image=osm-trails:py$version
-PYTHON_VERSION=$version sh scripts/build.sh
-docker run --rm --network none "$image"
-docker run --rm --network none "$image" ruff check --no-cache .
-docker run --rm --network none "$image" ruff format --no-cache --check .
-docker run --rm --network none "$image" mypy --cache-dir=/dev/null
+# One container, so every check uses the same image.
+sh scripts/run.sh check sh -euc '
+python -B -m pytest -q -p no:cacheprovider
+ruff check --no-cache .
+ruff format --no-cache --check .
+mypy --cache-dir=/dev/null
+'

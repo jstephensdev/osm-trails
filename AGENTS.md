@@ -6,7 +6,7 @@ osm-trails is a Python library and command that turns an OpenStreetMap route rel
 
 ## Run commands
 
-- Read the [development commands](README.md#development) before running anything. Use only those, plus commands that only read. If a task needs something else, ask first.
+- Read the [development commands](README.md#development) before using Docker or a development tool. For those, use only the commands listed there, plus ones that only read. If a task needs something else, ask first.
 - Never print keys, passwords or the values in a `.env` file, including through `docker compose config`, `docker inspect` or `env` inside a container.
 - All the checks should pass before a change is merged, with no test skipped.
 - Fix lint and type findings rather than silencing them. When an ignore is unavoidable, limit it to that error code and put the reason beside it.
@@ -26,4 +26,4 @@ osm-trails is a Python library and command that turns an OpenStreetMap route rel
 
 - Use made-up trails in tests and examples, such as those in `tests/trail_snapshots.py`.
 - Keep credentials, personal data, private file paths and GPS recordings out of files, commit messages and pull requests.
-- Never commit or share files that Git ignores (`git status --ignored` lists them), `.env` files, or map responses and GeoJSON saved from real trails. Don't overwrite or delete them either.
+- Never commit or share files that Git ignores (`git status --ignored` lists them), `.env` files, or map responses and GeoJSON saved from real trails. Don't overwrite or delete them either, except files that tools recreate, such as `.venv` and caches.

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Build the test image, then remove the images of this project it replaced.
+# Build the test image and print its ID, then remove the images of this
+# project it replaced.
 #   PYTHON_VERSION=3.14 sh scripts/build.sh    to use another Python version
 set -eu
 cd "$(dirname "$0")/.."

@@ -27,11 +27,12 @@ Find the route's relation ID in its OpenStreetMap address: `openstreetmap.org/re
 
 ```sh
 osm-trails query <ID> > query.txt
-curl --fail --user-agent osm-trails --data-urlencode data@query.txt https://overpass-api.de/api/interpreter > response.json
-osm-trails build <ID> response.json > trail.geojson
+curl --fail --user-agent osm-trails --data-urlencode data@query.txt --output download.json https://overpass-api.de/api/interpreter &&
+  mv download.json response.json &&
+  osm-trails build <ID> response.json > trail.geojson
 ```
 
-The GeoJSON opens in any map tool that reads the format. A long trail can take the public Overpass server a few minutes, so keep the response and reuse it. `--user-agent` names the client, because the server refuses `curl`'s default name.
+The GeoJSON opens in any map tool that reads the format. A long trail can take the public Overpass server a few minutes, so keep the response and reuse it. If a download fails, nothing is built and a `response.json` you already have stays as it was. `--user-agent` names the client, because the server refuses `curl`'s default name.
 
 To try it without downloading anything, build the made-up trail in this repository:
 
@@ -153,7 +154,7 @@ if found:
 
 ## Development
 
-Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root. There is nothing to start or stop: each Docker command removes its container when it finishes. Named images and build cache stay.
+Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root. There is nothing to start or stop: each Docker command removes its container when it finishes. Container names start with `osm-trails-` and end with a number, so commands can run at the same time. Named images and build cache stay.
 
 | Purpose | Docker | uv |
 | --- | --- | --- |
@@ -167,26 +168,26 @@ Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root.
 | Update `uv.lock` | See below | `uv lock` |
 | Package install | `sh scripts/test-install.sh` | |
 
-`scripts/check.sh` rebuilds the image, so it always checks the current code. It stops at the first failure. Build only through `scripts/build.sh`, as these commands do: it also removes the unnamed images that rebuilding leaves behind, for this project only. `scripts/test-install.sh` installs the package in a clean container and runs its command.
+`scripts/check.sh` stops at the first failure. It and the Docker commands below for one test and formatting use `scripts/run.sh`, which rebuilds the image each time, so they always use the current code. Rebuilding also removes the unnamed images it leaves behind, for this project only. `scripts/test-install.sh` installs the package in a clean container and runs its command. That container gets only the files the package needs.
 
 The scripts use Python 3.12, the oldest supported version. To use another, set `PYTHON_VERSION`, as in `PYTHON_VERSION=3.14 sh scripts/check.sh`. The uv commands download Python 3.12 if you don't have it. `--locked` stops with an error if `uv.lock` is out of date.
 
 To run one test with Docker, replace the file and test name:
 
 ```sh
-sh scripts/build.sh && docker run --rm --network none osm-trails:py3.12 python -B -m pytest -q -p no:cacheprovider tests/test_trail.py::test_name
+sh scripts/run.sh test python -B -m pytest -q -p no:cacheprovider tests/test_trail.py::test_name
 ```
 
 To apply formatting with Docker, which rewrites Python files in your checkout and Python examples in its Markdown files:
 
 ```sh
-sh scripts/build.sh && docker run --rm --network none -v "$PWD:/app" osm-trails:py3.12 ruff format --no-cache .
+sh scripts/run.sh format --write ruff format --no-cache .
 ```
 
 To add or upgrade a development package, edit its version in `pyproject.toml`, update `uv.lock`, then run the checks. With Docker, update `uv.lock` using the uv version that the `Dockerfile` names:
 
 ```sh
-docker run --rm -v "$PWD:/app" -w /app ghcr.io/astral-sh/uv:0.9.30-python3.12-bookworm-slim uv lock
+docker run --rm --name "osm-trails-lock-$$" -v "$PWD:/app" -w /app ghcr.io/astral-sh/uv:0.9.30-python3.12-bookworm-slim uv lock
 ```
 
 ## License
