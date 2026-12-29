@@ -3,6 +3,9 @@
 !uv.lock
 !osm_trails/
 !osm_trails/**
+!api/
+!api/**
+api/Dockerfile
 !examples/
 !examples/**
 !tests/

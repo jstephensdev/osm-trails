@@ -18,7 +18,7 @@ It has no dependencies outside the Python standard library, includes type inform
 Requires Python 3.12 or later.
 
 ```sh
-pip install git+https://github.com/jstephensdev/osm-trails@v0.3.2
+pip install git+https://github.com/jstephensdev/osm-trails@v0.4.0
 ```
 
 ## Quick start
@@ -129,6 +129,23 @@ if found:
 | `TRAIL_RELATION_MISSING` | The response doesn't hold the relation |
 | `TRAIL_NO_LINE` | No part of the route has two ends |
 
+## Use it over HTTP
+
+A web app can use osm-trails without installing Python. Build the image and start it, from the repository root:
+
+```sh
+docker build -f api/Dockerfile -t osm-trails-api .
+docker run --rm --name osm-trails-api --memory 1g -p 127.0.0.1:8000:8000 osm-trails-api
+```
+
+Then ask whether it is ready:
+
+```sh
+curl http://127.0.0.1:8000/health
+```
+
+`POST /query` returns the Overpass query and `POST /build` builds a trail from the response. [HTTP API](docs/api.md) has the exact formats, errors and limits. Press Ctrl-C to stop it. It has no sign-in, so keep it on a private network.
+
 ## How it works
 
 1. The ways become a graph, joined where they share a node.
@@ -151,6 +168,7 @@ if found:
 
 - **Support loop trails.** Today a route that is only a closed loop is refused. The plan is to build a line that starts and ends at the same place.
 - **Adjust the distances.** Today they are fixed. The plan is to let you set them, such as how close a match must be and how far a trailhead or parking can be from the trail.
+- **Find saved places over HTTP.** Today `LineMatcher` is only in the Python library. The plan is to add `POST /match` to the API.
 
 ## Project structure
 
@@ -163,9 +181,11 @@ osm_trails/
   suggestions.py, footpaths.py     suggested splits at trailheads and parking
   matching.py                      find saved places on another line
   indexed.py, nearby.py            search for what is near a position
+api/                               the HTTP API and its image, not in the package
 docs/behavior.md                   exact rules and interface
+docs/api.md                        HTTP requests, answers and errors
 examples/                          a sample response
-scripts/                           Docker checks and install test
+scripts/                           Docker checks, install test and image test
 tests/                             tests, with made-up trails in trail_snapshots.py
 ```
 
@@ -184,8 +204,11 @@ Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root.
 | Apply formatting | See below | `uv run --locked --python 3.12 ruff format .` |
 | Update `uv.lock` | See below | `uv lock` |
 | Package install | `sh scripts/test-install.sh` | |
+| API image | `sh scripts/test-image.sh` | |
 
 `scripts/check.sh` stops at the first failure. It and the Docker commands below for one test and formatting use `scripts/run.sh`, which rebuilds the image each time, so they always use the current code. Rebuilding also removes the unnamed images it leaves behind, for this project only. `scripts/test-install.sh` installs the package in a clean container and runs its command. That container gets only the files the package needs.
+
+`scripts/test-image.sh` builds the API image, starts it with 1 GB of memory, waits until it is healthy and builds the example trail. It needs `curl`. Run it when you change `api/`. To test the image for another kind of processor, set `PLATFORM`, as in `PLATFORM=linux/amd64 sh scripts/test-image.sh`.
 
 The scripts use Python 3.12, the oldest supported version. To use another, set `PYTHON_VERSION`, as in `PYTHON_VERSION=3.14 sh scripts/check.sh`. The uv commands download Python 3.12 if you don't have it. `--locked` stops with an error if `uv.lock` is out of date.
 
