@@ -152,6 +152,23 @@ if found:
 - **Support loop trails.** Today a route that is only a closed loop is refused. The plan is to build a line that starts and ends at the same place.
 - **Adjust the distances.** Today they are fixed. The plan is to let you set them, such as how close a match must be and how far a trailhead or parking can be from the trail.
 
+## Project structure
+
+```text
+osm_trails/
+  trail.py, __main__.py            one-call build, GeoJSON and the command
+  query.py, snapshot.py            write the Overpass query, read the response
+  graph.py, routes.py, branches.py, line.py, direction.py
+                                   turn the ways into one line
+  suggestions.py, footpaths.py     suggested splits at trailheads and parking
+  matching.py                      find saved places on another line
+  indexed.py, nearby.py            search for what is near a position
+docs/behavior.md                   exact rules and interface
+examples/                          a sample response
+scripts/                           Docker checks and install test
+tests/                             tests, with made-up trails in trail_snapshots.py
+```
+
 ## Development
 
 Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root. There is nothing to start or stop: each Docker command removes its container when it finishes. Container names start with `osm-trails-` and end with a number, so commands can run at the same time. Named images and build cache stay.
