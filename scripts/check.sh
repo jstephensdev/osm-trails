@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 version=${PYTHON_VERSION:-3.12}
 image=osm-trails:py$version
-docker build -q --build-arg "PYTHON_VERSION=$version" -t "$image" .
+PYTHON_VERSION=$version sh scripts/build.sh
 docker run --rm --network none "$image"
 docker run --rm --network none "$image" ruff check --no-cache .
 docker run --rm --network none "$image" ruff format --no-cache --check .

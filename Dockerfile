@@ -15,4 +15,6 @@ RUN --mount=from=uv,source=/uv,target=/bin/uv \
 COPY osm_trails/ ./osm_trails/
 COPY examples/ ./examples/
 COPY tests/ ./tests/
+# scripts/build.sh uses this label to find the images it replaced.
+LABEL osm-trails=true
 CMD ["python", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]

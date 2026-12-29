@@ -153,24 +153,37 @@ if found:
 
 ## Development
 
-Use either Docker or [uv](https://docs.astral.sh/uv/). With Docker, one command runs the tests, lint, formatting and type checks:
+Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root. There is nothing to start or stop: each Docker command removes its container when it finishes. Named images and build cache stay.
+
+| Purpose | Docker | uv |
+| --- | --- | --- |
+| Tests, lint, format check and types together | `sh scripts/check.sh` | |
+| Tests | | `uv run --locked --python 3.12 pytest` |
+| Lint | | `uv run --locked --python 3.12 ruff check .` |
+| Format check | | `uv run --locked --python 3.12 ruff format --check .` |
+| Types | | `uv run --locked --python 3.12 mypy` |
+| One test | See below | `uv run --locked --python 3.12 pytest tests/test_trail.py::test_name` |
+| Apply formatting | See below | `uv run --locked --python 3.12 ruff format .` |
+| Update `uv.lock` | See below | `uv lock` |
+| Package install | `sh scripts/test-install.sh` | |
+
+`scripts/check.sh` rebuilds the image, so it always checks the current code. It stops at the first failure. Build only through `scripts/build.sh`, as these commands do: it also removes the unnamed images that rebuilding leaves behind, for this project only. `scripts/test-install.sh` installs the package in a clean container and runs its command.
+
+The scripts use Python 3.12, the oldest supported version. To use another, set `PYTHON_VERSION`, as in `PYTHON_VERSION=3.14 sh scripts/check.sh`. The uv commands download Python 3.12 if you don't have it. `--locked` stops with an error if `uv.lock` is out of date.
+
+To run one test with Docker, replace the file and test name:
 
 ```sh
-sh scripts/check.sh
+sh scripts/build.sh && docker run --rm --network none osm-trails:py3.12 python -B -m pytest -q -p no:cacheprovider tests/test_trail.py::test_name
 ```
 
-With uv, run them one at a time. They use Python 3.12, the oldest supported version, which uv downloads if you don't have it. `--locked` stops with an error if `uv.lock` is out of date:
+To apply formatting with Docker, which rewrites Python files in your checkout and Python examples in its Markdown files:
 
 ```sh
-uv run --locked --python 3.12 pytest
-uv run --locked --python 3.12 ruff check .
-uv run --locked --python 3.12 ruff format --check .
-uv run --locked --python 3.12 mypy
+sh scripts/build.sh && docker run --rm --network none -v "$PWD:/app" osm-trails:py3.12 ruff format --no-cache .
 ```
 
-`sh scripts/test-install.sh` needs Docker. It installs the package in a clean container and runs its command.
-
-After changing `pyproject.toml`, update `uv.lock` with `uv lock`, or with Docker:
+To add or upgrade a development package, edit its version in `pyproject.toml`, update `uv.lock`, then run the checks. With Docker, update `uv.lock` using the uv version that the `Dockerfile` names:
 
 ```sh
 docker run --rm -v "$PWD:/app" -w /app ghcr.io/astral-sh/uv:0.9.30-python3.12-bookworm-slim uv lock
