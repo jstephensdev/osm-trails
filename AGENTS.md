@@ -7,6 +7,7 @@ osm-trails is a Python library and command that turns an OpenStreetMap route rel
 ## Run commands
 
 - Read the [development commands](README.md#development) before using Docker or a development tool. For those, use only the commands listed there, plus ones that only read. If a task needs something else, ask first.
+- Coding agents: use the Docker commands, not the uv ones. If Docker isn't available, ask first.
 - Never print keys, passwords or the values in a `.env` file, including through `docker compose config`, `docker inspect` or `env` inside a container.
 - All the checks should pass before a change is merged, with no test skipped.
 - Fix lint and type findings rather than silencing them. When an ignore is unavoidable, limit it to that error code and put the reason beside it.
