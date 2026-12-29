@@ -13,6 +13,7 @@ COPY pyproject.toml uv.lock ./
 RUN --mount=from=uv,source=/uv,target=/bin/uv \
     uv sync --locked --no-install-project
 COPY osm_trails/ ./osm_trails/
+COPY api/ ./api/
 COPY examples/ ./examples/
 COPY tests/ ./tests/
 # scripts/build.sh uses this label to find the images it replaced.

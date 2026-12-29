@@ -12,6 +12,8 @@
 
 Each GeoJSON feature has a `kind` property: `trail`, `gap`, `branch` (the way not taken), `left_out`, `trailhead` or `parking`. The `trail` feature also has a `direction` property.
 
+The [HTTP API](api.md) offers `overpass_query` and `build_trail` to programs that aren't written in Python. It follows the rules here.
+
 `overpass_query(relation)` returns a query for a suitable response. It follows child relations to every level.
 
 ## The line
