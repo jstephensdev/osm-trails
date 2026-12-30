@@ -121,13 +121,7 @@ if found:
 
 ### Errors
 
-`build_trail` raises `TrailDataError`, with a `code`, when it can't build a line it can stand behind:
-
-| Code | Cause |
-| --- | --- |
-| `TRAIL_INCOMPLETE_DATA` | Overpass reported a problem, or part of the route is missing or invalid |
-| `TRAIL_RELATION_MISSING` | The response doesn't hold the relation |
-| `TRAIL_NO_LINE` | No part of the route has two ends |
+`build_trail` raises `TrailDataError`, with a `code`, when it can't build a line it can stand behind. [The line](docs/behavior.md#the-line) lists the codes and their causes.
 
 ## Use it over HTTP
 
@@ -159,10 +153,9 @@ curl http://127.0.0.1:8000/health
 ## Limits
 
 - Some connected part of a route needs two dead ends. A closed loop is refused, and so is a loop with a single path leading to it.
-- Only the two ends of the line decide its direction, so a winding trail can head another way in between.
-- East and west can be swapped on a trail that crosses the 180° meridian.
 - Barriers, closures and one-way paths aren't considered.
-- The distances, such as the 25 m match, are fixed.
+
+[Behavior and interface](docs/behavior.md#limits) lists the rest.
 
 ## Planned
 
@@ -170,65 +163,12 @@ curl http://127.0.0.1:8000/health
 - **Adjust the distances.** Today they are fixed. The plan is to let you set them, such as how close a match must be and how far a trailhead or parking can be from the trail.
 - **Find saved places over HTTP.** Today `LineMatcher` is only in the Python library. The plan is to add `POST /match` to the API.
 
-## Project structure
+## Documentation
 
-```text
-osm_trails/
-  trail.py, __main__.py            one-call build, GeoJSON and the command
-  query.py, snapshot.py            write the Overpass query, read the response
-  graph.py, routes.py, branches.py, line.py, direction.py
-                                   turn the ways into one line
-  suggestions.py, footpaths.py     suggested splits at trailheads and parking
-  matching.py                      find saved places on another line
-  indexed.py, nearby.py            search for what is near a position
-api/                               the HTTP API and its image, not in the package
-docs/behavior.md                   exact rules and interface
-docs/api.md                        HTTP requests, answers and errors
-examples/                          a sample response
-scripts/                           Docker checks, install test and image test
-tests/                             tests, with made-up trails in trail_snapshots.py
-```
-
-## Development
-
-Use either Docker or [uv](https://docs.astral.sh/uv/), from the repository root. There is nothing to start or stop: each Docker command removes its container when it finishes. Container names start with `osm-trails-` and end with a number, so commands can run at the same time. Named images and build cache stay.
-
-| Purpose | Docker | uv |
-| --- | --- | --- |
-| Tests, lint, format check and types together | `sh scripts/check.sh` | |
-| Tests | | `uv run --locked --python 3.12 pytest` |
-| Lint | | `uv run --locked --python 3.12 ruff check .` |
-| Format check | | `uv run --locked --python 3.12 ruff format --check .` |
-| Types | | `uv run --locked --python 3.12 mypy` |
-| One test | See below | `uv run --locked --python 3.12 pytest tests/test_trail.py::test_name` |
-| Apply formatting | See below | `uv run --locked --python 3.12 ruff format .` |
-| Update `uv.lock` | See below | `uv lock` |
-| Package install | `sh scripts/test-install.sh` | |
-| API image | `sh scripts/test-image.sh` | |
-
-`scripts/check.sh` stops at the first failure. It and the Docker commands below for one test and formatting use `scripts/run.sh`, which rebuilds the image each time, so they always use the current code. Rebuilding also removes the unnamed images it leaves behind, for this project only. `scripts/test-install.sh` installs the package in a clean container and runs its command. That container gets only the files the package needs.
-
-`scripts/test-image.sh` builds the API image, starts it with 1 GB of memory, waits until it is healthy and builds the example trail. It needs `curl`. Run it when you change `api/`. To test the image for another kind of processor, set `PLATFORM`, as in `PLATFORM=linux/amd64 sh scripts/test-image.sh`.
-
-The scripts use Python 3.12, the oldest supported version. To use another, set `PYTHON_VERSION`, as in `PYTHON_VERSION=3.14 sh scripts/check.sh`. The uv commands download Python 3.12 if you don't have it. `--locked` stops with an error if `uv.lock` is out of date.
-
-To run one test with Docker, replace the file and test name:
-
-```sh
-sh scripts/run.sh test python -B -m pytest -q -p no:cacheprovider tests/test_trail.py::test_name
-```
-
-To apply formatting with Docker, which rewrites Python files in your checkout and Python examples in its Markdown files:
-
-```sh
-sh scripts/run.sh format --write ruff format --no-cache .
-```
-
-To add or upgrade a development package, edit its version in `pyproject.toml`, update `uv.lock`, then run the checks. With Docker, update `uv.lock` using the uv version that the `Dockerfile` names:
-
-```sh
-docker run --rm --name "osm-trails-lock-$$" -v "$PWD:/app" -w /app ghcr.io/astral-sh/uv:0.9.30-python3.12-bookworm-slim uv lock
-```
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to work on osm-trails
+- [DESIGN.md](DESIGN.md): why it's built this way
+- [Behavior and interface](docs/behavior.md): exact rules and distances
+- [HTTP API](docs/api.md): requests, answers and errors
 
 ## License
 
