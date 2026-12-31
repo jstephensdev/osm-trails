@@ -8,7 +8,13 @@ from typing import Any
 from .footpaths import Footpaths
 from .indexed import IndexedLine
 from .line import TrailLine
-from .snapshot import Position, incomplete, node_position, read_elements
+from .snapshot import (
+    Position,
+    Response,
+    incomplete,
+    node_positions,
+    read_response,
+)
 
 BESIDE_LINE_METERS = 100
 
@@ -67,17 +73,21 @@ def _middle(corners: tuple[Position, ...]) -> Position:
 
 
 def _places(
-    nodes: Mapping[int, Any], ways: Mapping[int, Any]
+    response: Response,
 ) -> Iterator[tuple[str, SuggestionKind, Mapping[str, str], _Corners]]:
     """Each trailhead and open parking lot, as a point or an outline."""
-    for element in (*nodes.values(), *ways.values()):
-        tags = element.get("tags", {})
-        kind = _kind(tags)
+    for number, node in response.nodes.items():
+        kind = _kind(node.tags)
+        if kind is not None:
+            yield f"node/{number}", kind, node.tags, (node.position,)
+    for number, way in response.ways.items():
+        kind = _kind(way.tags)
         if kind is None:
             continue
-        ids = element["nodes"] if element["type"] == "way" else [element["id"]]
-        corners = tuple(node_position(nodes[node]) for node in ids)
-        yield f"{element['type']}/{element['id']}", kind, tags, corners
+        if not way.nodes:
+            raise incomplete()
+        corners = node_positions(response.nodes, way.nodes)
+        yield f"way/{number}", kind, way.tags, corners
 
 
 def _suggest(
@@ -125,15 +135,16 @@ def suggest_splits(
     ``line`` is what ``build_line`` returned for the same response.
     Suggestions are in order along the line.
     """
-    try:
-        nodes, ways = read_elements(data)
-        trail = IndexedLine(line.coordinates)
-        footpaths = Footpaths(nodes, ways, line.coordinates)
-        found = [
-            suggestion
-            for place in _places(nodes, ways)
-            if (suggestion := _suggest(trail, footpaths, *place))
-        ]
-    except (KeyError, TypeError):
-        raise incomplete() from None
+    return splits_from(read_response(data), line)
+
+
+def splits_from(response: Response, line: TrailLine) -> tuple[Suggestion, ...]:
+    """As ``suggest_splits``, for a response that has been checked."""
+    trail = IndexedLine(line.coordinates)
+    footpaths = Footpaths(response.nodes, response.ways, line.coordinates)
+    found = [
+        suggestion
+        for place in _places(response)
+        if (suggestion := _suggest(trail, footpaths, *place))
+    ]
     return tuple(sorted(found, key=lambda one: (one.split_meters, one.id)))

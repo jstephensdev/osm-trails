@@ -4,3 +4,8 @@ __pycache__/
 build/
 dist/
 .venv/
+# Files that the README's quick start saves from real trails.
+/query.txt
+/download.json
+/response.json
+/trail.geojson

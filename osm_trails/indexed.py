@@ -55,9 +55,11 @@ class IndexedLine:
     def within(self, position: Position, reach: float) -> Iterator[NearPoint]:
         """The nearest point of each edge no farther away than ``reach``.
 
+        Edges are in line order, so an exact tie goes to the earlier one.
         ``reach`` is limited by the size of the grid's cells.
         """
-        return self.on_edges(position, reach, set(self._edges.near(position)))
+        edges = sorted(set(self._edges.near(position)))
+        return self.on_edges(position, reach, edges)
 
     def on_edges(
         self, position: Position, reach: float, edges: Iterable[int]

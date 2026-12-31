@@ -41,7 +41,7 @@ On the command line, an `--other-way` ID that matches no branch exits with statu
 
 | Code | Cause |
 | --- | --- |
-| `TRAIL_INCOMPLETE_DATA` | Overpass reported a problem, or a relation, way, node or date is missing or invalid |
+| `TRAIL_INCOMPLETE_DATA` | Overpass reported a problem, a relation, way, node or date that is needed is missing, or any value in the response is of the wrong kind or out of range |
 | `TRAIL_RELATION_MISSING` | The response doesn't hold the relation |
 | `TRAIL_NO_LINE` | No piece of the network has two dead ends |
 

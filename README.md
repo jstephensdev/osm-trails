@@ -129,7 +129,7 @@ A web app can use osm-trails without installing Python. Build the image and star
 
 ```sh
 docker build -f api/Dockerfile -t osm-trails-api .
-docker run --rm --name osm-trails-api --memory 1g -p 127.0.0.1:8000:8000 osm-trails-api
+docker run --rm --name osm-trails-api --memory 1g --read-only --cap-drop ALL -p 127.0.0.1:8000:8000 osm-trails-api
 ```
 
 Then ask whether it is ready:

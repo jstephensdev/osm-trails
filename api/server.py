@@ -87,6 +87,11 @@ class _Handler(BaseHTTPRequestHandler):
             )
         elif path == "/health":
             self._send((200, {"status": "ok", "version": VERSION}))
+        elif "Origin" in self.headers:
+            # A browser adds it to a POST from a web page, which could
+            # otherwise use this computer to send one.
+            text = "web pages can't call this API"
+            self._send(_problem(403, "FORBIDDEN_ORIGIN", text))
         elif path == "/query":
             self._send(self._answer(write_query, QUERY_LIMIT))
         else:
