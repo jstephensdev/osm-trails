@@ -103,6 +103,7 @@ The answer, laid out for reading:
 ```
 
 - `name` is the relation's `name` tag, or `null` if it has none.
+- Names come from public map data that anyone can edit. Escape them before you show them in a web page.
 - Every position is a longitude and a latitude. Distances are in meters and aren't rounded.
 - A gap runs from `coordinates[edge]` to `coordinates[edge + 1]`. `blocking` is true when it is over 100 m.
 - `ways` lists the shorter way first.
@@ -129,6 +130,7 @@ An error has a `code` for programs and a `message` for people:
 | Status | Code | Cause |
 | --- | --- | --- |
 | 400 | `BAD_REQUEST` | The body isn't valid JSON, a field is missing, invalid or unknown, or a branch ID matches no branch |
+| 403 | `FORBIDDEN_ORIGIN` | A `POST` has an `Origin` header, which a browser adds to requests from a web page |
 | 404 | `NOT_FOUND` | No such path |
 | 405 | `METHOD_NOT_ALLOWED` | The path takes another method, which the `Allow` header names |
 | 408 | `BODY_TIMEOUT` | The body took over 60 seconds to arrive |
@@ -140,5 +142,6 @@ An error has a `code` for programs and a `message` for people:
 ## Limits
 
 - **One build at a time.** Other builds wait, and the API reads a waiting request's body only when its turn comes. Allow for the wait in the caller's timeout.
-- **Memory.** Give the container 1 GB. Made-up responses of nearly 50 MiB used up to about 630 MiB. A body made to use as much memory as possible could need more, and Docker would then stop the container.
-- **Private use.** There is no sign-in, HTTPS or rate limit, and browsers can't call it from another site. Keep it on a private network and call it from your own server.
+- **Slow builds.** A build has no time limit. A response with very many dead ends, loose pieces or segments several kilometers long can take a very long time, and other builds wait until it finishes or the container is stopped.
+- **Memory.** Give the container 1 GB. A body made to use as much memory as possible could need more, and Docker would then stop the container.
+- **Private use.** There is no sign-in, HTTPS or rate limit. A `POST` from a web page is refused, but anything else that can reach the API can use it. Keep it on a private network and call it from your own server.

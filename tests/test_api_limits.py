@@ -147,3 +147,17 @@ def test_a_second_build_waits_without_its_body_being_asked_for(port, held):
         assert second.recv(100).startswith(b"HTTP/1.1 100 ")
         second.sendall(b"{}")
         assert second.recv(100).startswith(b"HTTP/1.1 200 ")
+
+
+@pytest.mark.parametrize("path", ["/query", "/build"])
+def test_a_request_from_a_web_page_is_refused_unread(port, path):
+    # Browsers add Origin to a POST that a page sends.
+    connection = open_request(
+        port,
+        path,
+        "Origin: https://example.com",
+        "Content-Length: 2",
+        "Expect: 100-continue",
+    )
+
+    assert read_answer(connection) == (403, "FORBIDDEN_ORIGIN")

@@ -7,9 +7,9 @@ from typing import Any
 
 from .direction import Direction
 from .graph import meters
-from .line import TrailLine, build_line
-from .snapshot import Position
-from .suggestions import Suggestion, suggest_splits
+from .line import TrailLine, line_from
+from .snapshot import Position, read_response
+from .suggestions import Suggestion, splits_from
 
 
 def _feature(
@@ -116,5 +116,7 @@ def build_trail(
     ``direction`` chooses which end the line starts from.
     Raise TrailDataError if the response can't make a trail.
     """
-    line = build_line(data, relation, other_ways, direction)
-    return Trail(line, suggest_splits(data, line))
+    direction = Direction(direction)
+    response = read_response(data)
+    line = line_from(response, relation, other_ways, direction)
+    return Trail(line, splits_from(response, line))

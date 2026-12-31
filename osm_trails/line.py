@@ -11,8 +11,10 @@ from .graph import Edge, Graph, build_graph, meters, pieces, without
 from .routes import Route, join_routes, piece_routes
 from .snapshot import (
     Position,
+    Response,
     TrailDataError,
     TrailErrorCode,
+    read_response,
     read_snapshot,
 )
 
@@ -101,9 +103,20 @@ def build_line(
     ``direction`` chooses which end the line starts from.
     """
     direction = Direction(direction)
+    response = read_response(data)
+    return line_from(response, relation, other_ways, direction)
+
+
+def line_from(
+    response: Response,
+    relation: int,
+    other_ways: Collection[str],
+    direction: Direction,
+) -> TrailLine:
+    """As ``build_line``, for a response that has been checked."""
     if isinstance(other_ways, str):
         other_ways = [other_ways] if other_ways else []
-    snapshot = read_snapshot(data, relation)
+    snapshot = read_snapshot(response, relation)
     positions = snapshot.positions
     graph = build_graph(snapshot)
     routes = piece_routes(graph)

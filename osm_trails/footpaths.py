@@ -3,11 +3,10 @@
 from collections.abc import Mapping
 from heapq import heapify, heappop, heappush
 from itertools import pairwise
-from typing import Any
 
 from .graph import meters
 from .nearby import Grid
-from .snapshot import Position, node_position
+from .snapshot import Node, Position, Way, node_positions
 
 FOOTPATHS = frozenset(
     ("path", "footway", "steps", "track", "bridleway", "pedestrian", "service")
@@ -22,21 +21,21 @@ class Footpaths:
 
     def __init__(
         self,
-        nodes: Mapping[int, Any],
-        ways: Mapping[int, Any],
+        nodes: Mapping[int, Node],
+        ways: Mapping[int, Way],
         line: tuple[Position, ...],
     ):
         """Walk outward from every footpath node that is on the line."""
         positions: dict[int, Position] = {}
         neighbors: dict[int, dict[int, float]] = {}
         for way in ways.values():
-            if way.get("tags", {}).get("highway") not in FOOTPATHS:
+            if way.tags.get("highway") not in FOOTPATHS:
                 continue
-            for node in way["nodes"]:
-                if node not in positions:
-                    positions[node] = node_position(nodes[node])
-                    neighbors[node] = {}
-            for start, end in pairwise(way["nodes"]):
+            placed = node_positions(nodes, way.nodes)
+            for node, position in zip(way.nodes, placed, strict=True):
+                positions[node] = position
+                neighbors.setdefault(node, {})
+            for start, end in pairwise(way.nodes):
                 length = meters(positions[start], positions[end])
                 neighbors[start][end] = length
                 neighbors[end][start] = length
