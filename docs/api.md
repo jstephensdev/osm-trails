@@ -114,7 +114,7 @@ The data is © OpenStreetMap contributors. Credit them when you publish a trail 
 ## GET /health
 
 ```json
-{"status": "ok", "version": "0.4.0"}
+{"status": "ok", "version": "0.5.0"}
 ```
 
 `version` is the osm-trails version. The API answers this during a build.

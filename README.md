@@ -18,7 +18,7 @@ It has no dependencies outside the Python standard library, includes type inform
 Requires Python 3.12 or later.
 
 ```sh
-pip install git+https://github.com/jstephensdev/osm-trails@v0.4.0
+pip install git+https://github.com/jstephensdev/osm-trails@v0.5.0
 ```
 
 ## Quick start
